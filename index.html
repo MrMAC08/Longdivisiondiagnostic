@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Long Division Family Process Diagnostic</title>
+    <style>
+        body { font-family: 'Segoe UI', 'Courier New', Courier, monospace; background: #f0f4f8; display: flex; flex-direction: column; align-items: center; padding: 20px; margin: 0;}
+        .container { background: white; padding: 30px; border: 3px solid #333; border-radius: 12px; width: 100%; max-width: 580px; box-shadow: 10px 10px 0px #ccc; text-align: center; position: relative; }
+        .hidden { display: none; }
+        
+        table.math-layout-table { border-collapse: collapse; margin: 15px auto; table-layout: fixed; width: 320px; }
+        table.math-layout-table td { width: 50px; height: 60px; text-align: center; vertical-align: middle; font-size: 2.5rem; font-weight: bold; padding: 0; }
+        .sign-col { width: 40px; color: #e74c3c; text-align: right; font-size: 2rem; padding-right: 5px; }
+        .roof { border-top: 6px solid black; }
+        .wall { border-right: 6px solid black; padding-right: 10px; }
+        
+        .divisor { color: #2980b9; text-align: right; }
+        .dividend-text { color: #8e44ad; }
+        .quotient { color: #27ae60; }
+        
+        .mummy-row { color: #e74c3c; }
+        .sub-bar { border-bottom: 6px solid black; }
+        
+        .progress-banner { font-size: 1.1rem; font-weight: bold; color: #7f8c8d; background: #eee; padding: 6px 12px; border-radius: 20px; display: inline-block; margin-bottom: 15px; }
+        .controls { text-align: center; margin-top: 15px; padding: 20px; background: #f9f9f9; border-radius: 10px; border: 2px solid #2c3e50; }
+        .instruction-box { min-height: 55px; font-weight: bold; font-size: 1.3rem; color: #2c3e50; margin-bottom: 15px; line-height: 1.4; }
+        
+        input[type="text"], input[type="number"] { font-size: 1.8rem; padding: 8px; width: 140px; text-align: center; border: 3px solid #333; border-radius: 8px; outline: none; margin-bottom: 10px; }
+        #student-name { width: 80%; font-size: 1.3rem; padding: 10px; margin: 15px auto; display: block; }
+        
+        .edu-flex-container { display: flex; align-items: center; justify-content: center; gap: 30px; margin: 20px auto; background: #fafafa; border: 3px solid #333; border-radius: 12px; padding: 20px; width: 90%; }
+        .edu-labels-list { text-align: left; font-size: 1.2rem; font-weight: bold; line-height: 2; }
+        
+        .helper-card { position: fixed; top: 10px; right: 10px; background: rgba(255, 255, 255, 0.98); border: 3px solid #333; border-radius: 8px; padding: 10px; z-index: 1000; box-shadow: 4px 4px 0px #ccc; width: 180px; }
+        .helper-card table.math-layout-table { margin: 5px auto; width: 100%; }
+        .helper-card table.math-layout-table td { font-size: 1.5rem; height: 35px; width: 30px; }
+        .helper-card .roof { border-top-width: 3px; }
+        .helper-card .wall { border-right-width: 3px; padding-right: 4px; }
+        .helper-label-mini { font-size: 0.8rem; font-weight: bold; margin-top: 2px; text-align: center; }
+        
+        .btn-group { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 10px; }
+        .row-buttons { display: flex; gap: 10px; width: 100%; justify-content: center; }
+        button.action { font-size: 1.2rem; padding: 10px 25px; background: #2c3e50; color: white; border: none; cursor: pointer; border-radius: 8px; font-weight: bold; }
+        button.skip-btn { font-size: 1.1rem; padding: 10px 20px; background: #e67e22; color: white; border: none; cursor: pointer; border-radius: 8px; font-weight: bold; }
+        button.skip-btn:hover { background: #d35400; }
+        button.exit-btn { font-size: 1rem; padding: 8px 18px; background: #c0392b; color: white; border: none; cursor: pointer; border-radius: 8px; font-weight: bold; width: 85%; margin-top: 5px; }
+        button.exit-btn:hover { background: #962d22; }
+        
+        #feedback { margin-top: 12px; min-height: 25px; font-family: sans-serif; font-weight: bold; color: #e67e22; font-size: 1.1rem; }
+        .reset-btn { background: #95a5a6; padding: 5px 10px; font-size: 0.8rem; position: absolute; top: 10px; right: 10px; color: white; border-radius: 4px; border: none; cursor: pointer; }
+        .recovery-alert { background-color: #fff2f2 !important; border-color: #e74c3c !important; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-helper" class="helper-card hidden">
+    <table class="math-layout-table">
+        <tr>
+            <td></td><td></td>
+            <td class="quotient">1</td><td class="quotient">2</td>
+        </tr>
+        <tr>
+            <td></td>
+            <td class="divisor wall">8</td>
+            <td class="roof dividend-text">9</td><td class="roof dividend-text">6</td>
+        </tr>
+    </table>
+    <div class="helper-label-mini">
+        <span class="divisor">Blue=Divisor</span><br>
+        <span class="dividend-text">Purple=Dividend</span><br>
+        <span class="quotient">Green=Quotient</span>
+    </div>
+</div>
+
+<div class="container">
+    <button id="mini-reset" class="reset-btn hidden" onclick="location.reload()">Reset Test</button>
+
+    <div id="setup">
+        <h2>📊 Long Division Family Process Diagnostic</h2>
+        <p>A fun step-by-step math check-up using Daddy, Mommy, Sister, and Brother!</p>
+        <br>
+        <label><strong>Student First & Last Name:</strong></label>
+        <input type="text" id="student-name" placeholder="First and Last Name" autocomplete="off">
+        <br><br>
+        <button class="action" onclick="showEduScreen()">Next: Learn the Math Names ➔</button>
+    </div>
+
+    <div id="edu-screen" class="hidden">
+        <h2>🧠 Division Word Warm-Up!</h2>
+        <p>Look at the color names on the exact board layout you are about to use:</p>
+        
+        <div class="edu-flex-container">
+            <table class="math-layout-table" style="margin: 0;">
+                <tr>
+                    <td></td><td></td>
+                    <td class="quotient">1</td><td class="quotient">2</td>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td class="divisor wall">8</td>
+                    <td class="roof dividend-text">9</td><td class="roof dividend-text">6</td>
+                </tr>
+            </table>
+
+            <div class="edu-labels-list">
+                <div class="quotient">🟩 Top = Quotient</div>
+                <div class="divisor">🟦 Side = Divisor</div>
+                <div class="dividend-text">🟪 Inside = Dividend</div>
+            </div>
+        </div>
+
+        <p style="font-size: 1.1rem; max-width: 450px; margin: 15px auto;">This identical little layout helper will stay in the top corner to guide you!</p>
+        <br>
+        <button class="action" style="background: #27ae60;" onclick="startTest()">I See It! Begin Challenge ➔</button>
+    </div>
+
+    <div id="math-room" class="hidden">
+        <div id="q-tracker" class="progress-banner">Question 1 of 5</div>
+        
+        <table id="math-table" class="math-layout-table"></table>
+
+        <div class="controls" id="control-panel">
+            <div id="instruction" class="instruction-box"></div>
+            
+            <div id="input-container">
+                <input type="number" id="user-ans" autocomplete="off" placeholder="?">
+                <br>
+                <div class="btn-group">
+                    <div class="row-buttons">
+                        <button class="action" id="submit-btn" onclick="handleStepSubmission()">Submit Entry</button>
+                        <button class="skip-btn" id="idk-btn" onclick="handleIDKRequest()">🤷‍♂️ I Don't Know</button>
+                    </div>
+                    <button class="exit-btn" id="early-exit-btn" onclick="finishAssessment()">🛑 Submit Early & Finish Test</button>
+                </div>
+            </div>
+            
+            <div id="feedback"></div>
+        </div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h2>All Done! Great Effort!</h2>
+        <p id="final-stats" style="font-size: 1.6rem; margin: 15px 0; font-weight: bold; color: #27ae60;"></p>
+        <p style="color: #2c3e50; font-weight: bold; margin-bottom: 5px;">Your math journey steps have been summarized.</p>
+        <p style="color: #7f8c8d; font-size: 0.95rem; max-width: 450px; margin: 0 auto 15px auto;">Click below to open your form with your details pre-filled. Just hit Submit on that page to save your score!</p>
+        <br>
+        <button id="submit-form-btn" style="background: #2ecc71; font-size: 1.4rem; padding: 15px 35px; width: 90%; color: white; border: none; font-weight: bold; border-radius: 8px; cursor: pointer;">👉 Send Summary to Google Form</button>
+    </div>
+</div>
+
+<script>
+    let divStr, divisor, digits;
+    let step = 'D', col = 0, rem = 0, currentVal = 0, mRes = 0;
+    let studentName = "";
+    
+    let activeQuestionNum = 1;
+    const maxQuestions = 5;
+    let problemsServedHistory = [];
+
+    let subStage = 'CONCEPT'; 
+    let expectedTargetValue = null;
+
+    let problemsPerfectOnFirstTry = 0;
+    let errorsOnCurrentProblem = 0;
+    let totalMistakeTally = 0;
+    let failureOnCurrentStep = false;
+    let comprehensiveMistakeLog = [];
+
+    document.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && !document.getElementById('math-room').classList.contains('hidden')) {
+            handleStepSubmission();
+        }
+    });
+
+    function showEduScreen() {
+        studentName = document.getElementById('student-name').value.trim();
+        if(!studentName) return alert("Please type your name before starting.");
+        
+        document.getElementById('setup').classList.add('hidden');
+        document.getElementById('edu-screen').classList.remove('hidden');
+        document.getElementById('mini-reset').classList.remove('hidden');
+    }
+
+    function startTest() {
+        document.getElementById('edu-screen').classList.add('hidden');
+        document.getElementById('math-room').classList.remove('hidden');
+        document.getElementById('quiz-helper').classList.remove('hidden'); 
+        
+        generateRandomProblem();
+    }
+
+    function generateRandomProblem() {
+        errorsOnCurrentProblem = 0; 
+        let isTwist = Math.random() < 0.25; 
+        divisor = Math.floor(Math.random() * 7) + 3; 
+        
+        let firstDigit;
+        if (isTwist) {
+            firstDigit = Math.floor(Math.random() * (divisor - 2)) + 1;
+            if(firstDigit < 1) firstDigit = 1;
+        } else {
+            firstDigit = Math.floor(Math.random() * (10 - divisor)) + divisor; 
+        }
+
+        let midDigit = Math.floor(Math.random() * 10);
+        let endDigit = Math.floor(Math.random() * 10);
+        
+        divStr = `${firstDigit}${midDigit}${endDigit}`;
+        digits = divStr.split('');
+        problemsServedHistory.push(`${divStr}÷${divisor}`);
+
+        step = 'D'; col = 0; rem = 0; currentVal = 0; mRes = 0;
+        
+        document.getElementById('q-tracker').innerText = `Question ${activeQuestionNum} of ${maxQuestions}`;
+        setupTableMatrix();
+        subStage = 'CONCEPT';
+        askStepQuestion();
+    }
+
+    function setupTableMatrix() {
+        let table = document.getElementById('math-table');
+        table.innerHTML = `
+            <tr id="row-q">
+                <td class="sign-col"></td><td></td>
+                <td class="quotient" id="q0"></td><td class="quotient" id="q1"></td><td class="quotient" id="q2"></td>
+            </tr>
+            <tr>
+                <td class="sign-col"></td>
+                <td class="divisor wall" id="cell-sor">${divisor}</td>
+                <td class="roof dividend-text" id="d0">${digits[0]}</td><td class="roof dividend-text" id="d1">${digits[1] || ""}</td><td class="roof dividend-text" id="d2">${digits[2] || ""}</td>
+            </tr>
+        `;
+    }
+
+    function askStepQuestion() {
+        document.getElementById('control-panel').classList.remove('recovery-alert');
+        document.getElementById('feedback').innerText = "";
+        
+        let promptBox = document.getElementById('instruction');
+        let inp = document.getElementById('user-ans');
+        inp.value = "";
+        inp.focus();
+        
+        currentVal = (rem * 10) + parseInt(digits[col]);
+
+        if (subStage === 'CONCEPT') {
+            failureOnCurrentStep = false;
+
+            if (step === 'D') {
+                if (col === 0) {
+                    promptBox.innerHTML = `👨 <strong>Daddy Divide!</strong> What digit of the <span class="dividend-text">dividend</span> are we dividing by the <span class="divisor">divisor (${divisor})</span>?`;
+                } else {
+                    promptBox.innerHTML = `👨 <strong>Daddy Divide!</strong> What new <span class="dividend-text">dividend</span> number are we dividing by the <span class="divisor">divisor (${divisor})</span>?`;
+                }
+                expectedTargetValue = currentVal;
+            }
+            else if (step === 'M') {
+                let latestQuotient = parseInt(document.getElementById('q' + col).innerText);
+                promptBox.innerHTML = `👩 <strong>Mommy Multiply!</strong> Which top <span class="quotient">quotient</span> number are we multiplying by the <span class="divisor">divisor (${divisor})</span>?`;
+                expectedTargetValue = latestQuotient;
+            }
+            else if (step === 'S') {
+                promptBox.innerHTML = `👧 <strong>Sister Subtract!</strong> Which number are we subtracting from ${currentVal} to find our remainder?`;
+                expectedTargetValue = mRes;
+            }
+            else if (step === 'B') {
+                promptBox.innerHTML = `👦 <strong>Brother Bring Down!</strong> Which next single digit drops down from the roof?`;
+                expectedTargetValue = parseInt(digits[col+1]);
+            }
+        } 
+        else if (subStage === 'MATH') {
+            if (step === 'D') {
+                promptBox.innerHTML = `👨 <strong>Daddy Divide!</strong> How many whole times does ${divisor} fit into ${currentVal}?`;
+                expectedTargetValue = Math.floor(currentVal / divisor);
+            }
+            else if (step === 'M') {
+                let latestQuotient = parseInt(document.getElementById('q' + col).innerText);
+                promptBox.innerHTML = `👩 <strong>Mommy Multiply!</strong> ${latestQuotient} × ${divisor} = ?`;
+                expectedTargetValue = latestQuotient * divisor;
+            }
+            else if (step === 'S') {
+                promptBox.innerHTML = `👧 <strong>Sister Subtract!</strong> ${currentVal} - ${mRes} = ?`;
+                expectedTargetValue = currentVal - mRes;
+            }
+        }
+    }
+
+    function addMistakeLogEntry(issueType) {
+        totalMistakeTally++;
+        errorsOnCurrentProblem++;
+        let sentenceDescription = `Q${activeQuestionNum}: `;
+        
+        if (step === 'D') {
+            if (subStage === 'CONCEPT') {
+                sentenceDescription += (issueType === 'IDK') ? "Gave up identifying which target dividend number to divide into next." : "Picked the wrong target dividend number to divide into.";
+            } else {
+                sentenceDescription += (issueType === 'IDK') ? `Gave up during Daddy Divide trying to see how many times ${divisor} fits into ${currentVal}.` : `Made a calculation error during Daddy Divide trying to see how many times ${divisor} fits into ${currentVal}.`;
+            }
+        } 
+        else if (step === 'M') {
+            let latestQuotient = parseInt(document.getElementById('q' + col).innerText) || 0;
+            if (subStage === 'CONCEPT') {
+                sentenceDescription += (issueType === 'IDK') ? "Gave up identifying which top quotient number Mommy Multiply needs to use." : "Picked the wrong quotient number for Mommy Multiply to use.";
+            } else {
+                sentenceDescription += (issueType === 'IDK') ? `Gave up during Mommy Multiply trying to multiply ${latestQuotient} × ${divisor}.` : `Made a calculation error during Mommy Multiply trying to multiply ${latestQuotient} × ${divisor}.`;
+            }
+        } 
+        else if (step === 'S') {
+            if (subStage === 'CONCEPT') {
+                sentenceDescription += (issueType === 'IDK') ? "Gave up identifying what number Sister Subtract is taking away." : "Picked the wrong subtraction line layout item.";
+            } else {
+                sentenceDescription += (issueType === 'IDK') ? `Gave up during Sister Subtract trying to calculate ${currentVal} - ${mRes}.` : `Made a calculation error during Sister Subtract trying to calculate ${currentVal} - ${mRes}.`;
+            }
+        } 
+        else if (step === 'B') {
+            sentenceDescription += (issueType === 'IDK') ? "Gave up trying to figure out which number Brother Bring Down drops from the roof." : "Picked the wrong next number for Brother Bring Down to drop.";
+        }
+
+        comprehensiveMistakeLog.push(sentenceDescription);
+    }
+
+    function handleIDKRequest() {
+        if (!failureOnCurrentStep) {
+            addMistakeLogEntry('IDK');
+            failureOnCurrentStep = true;
+        }
+        
+        let fb = document.getElementById('feedback');
+        fb.innerText = `💡 Skipped step. The family value needed was: ${expectedTargetValue}`;
+        fb.style.color = "#e67e22";
+
+        setTimeout(() => {
+            executeValidStepTransition(expectedTargetValue);
+        }, 900);
+    }
+
+    function handleStepSubmission() {
+        let val = parseInt(document.getElementById('user-ans').value);
+        let fb = document.getElementById('feedback');
+        
+        if (isNaN(val)) return;
+
+        if (val === expectedTargetValue) {
+            fb.innerText = "Fantastic! That's correct!";
+            fb.style.color = "green";
+            executeValidStepTransition(val);
+        } else {
+            if (!failureOnCurrentStep) {
+                addMistakeLogEntry('ERROR');
+                failureOnCurrentStep = true;
+            }
+            document.getElementById('control-panel').classList.add('recovery-alert');
+            fb.style.color = "#e74c3c";
+            if (subStage === 'CONCEPT') {
+                fb.innerText = `❌ Take another look at the family step helper instructions and try matching the board layout!`;
+            } else {
+                fb.innerText = `❌ Calculation error. Check your scratch paper math work and try the numbers again!`;
+            }
+        }
+    }
+
+    function executeValidStepTransition(resolvedValue) {
+        let table = document.getElementById('math-table');
+
+        if (subStage === 'CONCEPT') {
+            if (step === 'B') {
+                col++;
+                let lastRow = table.rows[table.rows.length-1];
+                lastRow.cells[col+2].innerText = digits[col];
+                step = 'D';
+                subStage = 'CONCEPT';
+            } else {
+                subStage = 'MATH';
+            }
+        } 
+        else if (subStage === 'MATH') {
+            if (step === 'D') {
+                document.getElementById('q' + col).innerText = resolvedValue;
+                step = 'M';
+            } 
+            else if (step === 'M') {
+                mRes = resolvedValue;
+                let row = table.insertRow(-1);
+                row.className = "mummy-row";
+                
+                let cellSign = row.insertCell(0);
+                cellSign.className = "sign-col";
+                cellSign.innerText = "-";
+                
+                row.insertCell(1);
+                
+                for(let i = 0; i < 3; i++) {
+                    row.insertCell(i + 2);
+                }
+                
+                let mStr = mRes.toString();
+                for(let k = 0; k < mStr.length; k++) {
+                    let targetCellIndex = (col + 2) - (mStr.length - 1 - k);
+                    if(targetCellIndex >= 2 && targetCellIndex <= 4) {
+                        row.cells[targetCellIndex].innerText = mStr[k];
+                    }
+                }
+                step = 'S';
+            } 
+            else if (step === 'S') {
+                rem = resolvedValue;
+                let prevRow = table.rows[table.rows.length-1];
+                
+                for(let i = 2; i < 5; i++) { 
+                    if(prevRow.cells[i].innerText !== "") {
+                        prevRow.cells[i].classList.add("sub-bar"); 
+                    }
+                }
+                
+                let row = table.insertRow(-1);
+                row.insertCell(0).className = "sign-col"; 
+                row.insertCell(1); 
+                
+                for(let i = 0; i < 3; i++) {
+                    row.insertCell(i + 2);
+                }
+                
+                let rStr = rem.toString();
+                for(let k = 0; k < rStr.length; k++) {
+                    let targetCellIndex = (col + 2) - (rStr.length - 1 - k);
+                    if(targetCellIndex >= 2 && targetCellIndex <= 4) {
+                        row.cells[targetCellIndex].innerText = rStr[k];
+                    }
+                }
+                
+                if (col >= digits.length - 1) { 
+                    handleProblemCompletion(); 
+                    return; 
+                } else { 
+                    step = 'B'; 
+                }
+            }
+            subStage = 'CONCEPT';
+        }
+        askStepQuestion();
+    }
+
+    function handleProblemCompletion() {
+        if(rem > 0) document.getElementById('q2').innerHTML += `<span style="font-size:1.8rem; color:#8e44ad; margin-left:10px;">r${rem}</span>`;
+        
+        if (errorsOnCurrentProblem === 0) {
+            problemsPerfectOnFirstTry++;
+        }
+
+        setTimeout(() => {
+            if (activeQuestionNum < maxQuestions) {
+                activeQuestionNum++;
+                generateRandomProblem();
+            } else {
+                finishAssessment();
+            }
+        }, 1500);
+    }
+
+    function finishAssessment() {
+        document.getElementById('math-room').classList.add('hidden');
+        document.getElementById('mini-reset').classList.remove('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        document.getElementById('quiz-helper').classList.add('hidden'); 
+        
+        const diagnosticScore = `${problemsPerfectOnFirstTry} / ${maxQuestions} (${totalMistakeTally} mistakes total)`;
+        document.getElementById('final-stats').innerText = `Process Accuracy: ${diagnosticScore}`;
+        
+        const cleanProblemsServed = problemsServedHistory.join(', ');
+        
+        let cleanLog = comprehensiveMistakeLog.length > 0 ? comprehensiveMistakeLog.join('\n') : "None! Perfect Component Mastery Across Attempted Steps.";
+        if (activeQuestionNum < maxQuestions) {
+            cleanLog += `\n(Student clicked Early Finish button on Question ${activeQuestionNum})`;
+        }
+
+        const encName = encodeURIComponent(studentName);
+        const encProblems = encodeURIComponent(cleanProblemsServed);
+        const encScore = encodeURIComponent(diagnosticScore);
+        const encLog = encodeURIComponent(cleanLog);
+
+        document.getElementById('submit-form-btn').onclick = function() {
+            this.disabled = true;
+            this.innerText = "Opening Secure Form...";
+
+            const finalTargetURL = `https://docs.google.com/forms/d/e/1FAIpQLSdL2fuWa_kgTvRt3dWbAOrY8y1andhNcd00Y1lDNanlqNiVZA/viewform?usp=pp_url&entry.1557747956=${encName}&entry.593500409=${encProblems}&entry.1515961517=${encScore}&entry.758052179=${encLog}`;
+
+            window.open(finalTargetURL, '_blank');
+            alert("✅ Data compiled! Your results have opened in a new tab with the answers pre-filled. Please click 'Submit' on that screen to finalize your score dashboard!");
+            location.reload();
+        };
+    }
+</script>
+</body>
+</html>
